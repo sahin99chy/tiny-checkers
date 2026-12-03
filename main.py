@@ -1,8 +1,7 @@
 import json,os,urllib.request as u
 R=(1,1,-1,-1);F=(-1,1,-1,1)
 T=[-1]*128;J=[-1]*128
-MA=(0,0,2,4,7,11,16,0)
-PM=[0]*32;PK=[0]*32;A=[0]*32
+A=[0]*32
 for q in range(32):
  r=q>>2;f=(q&3)*2+(r&1)
  for d in range(4):
@@ -10,11 +9,8 @@ for q in range(32):
   if 0<=a<8 and 0<=b<8:T[q*4+d]=a*4+(b>>1);A[q]|=1<<T[q*4+d]
   a=r+2*R[d];b=f+2*F[d]
   if 0<=a<8 and 0<=b<8:J[q*4+d]=a*4+(b>>1)
- m=MA[r]
- if 1<r<6 and 1<f<6:m+=3
- if f in(0,7):m-=1
- if r==0:m+=(0,8,4,8)[f>>1]
- PM[q]=m;PK[q]=3*(min(f,7-f)+min(r,7-r))-6
+D='OedeNPRPRQXSQRRUVUVWZX[]^baaPPPOQicgOPRQQRVRSSSWUTWWYWZZ^cbbPPPOJPSMPVSMPVYTV\\YSSY]WTYWPNTWPNVQIJPSMPVTNPW[TU\\ZSRWYXVWYPNUWQNYQH'
+L=[ord(c)-80 for c in D]
 B=W=K=S=QC=0;ST=[]
 M=100000;TT={};HS=[0]*1024;N=0;BD=14000
 def jp(s,q,g,e,o,h,k,w):
@@ -55,16 +51,17 @@ def un():
  global B,W,K,S,QC
  B,W,K,S,QC=ST.pop()
 def ev():
- mt=ps=n=0
+ mg=eg=mt=n=0
  m=B
  while m:
   q=(m&-m).bit_length()-1;m&=m-1;n+=1;k=(K>>q)&1
-  mt+=100+30*k;ps+=PK[q] if k else PM[q]
+  mt+=100+30*k;mg+=L[q+64*k];eg+=L[32+q+64*k]
  m=W
  while m:
   q=(m&-m).bit_length()-1;m&=m-1;n+=1;k=(K>>q)&1
-  mt-=100+30*k;ps-=PK[31-q] if k else PM[31-q]
- return (mt*(120-n)//96+ps)*(1-2*S)
+  mt-=100+30*k;mg-=L[31-q+64*k];eg-=L[63-q+64*k]
+ if not((B|W)&~K) and not mt:return 0
+ return (mt*(120-n)//96+(mg*n+eg*(24-n))//24)*(1-2*S)
 def val(m):
  c=m>>11
  return 1000000+c.bit_count()*100+(c&K).bit_count()*30 if c else((m>>10)&1)*400000 or min(HS[m&1023],300000)
